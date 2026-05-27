@@ -1,85 +1,126 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useStorage } from '@vueuse/core'
-import Splitter from 'primevue/splitter'
-import SplitterPanel from 'primevue/splitterpanel'
-import FormPreview from './FormPreview.vue'
-import FormBuilder from './FormBuilder.vue'
-import type { FormSchema } from '../types/schema'
+import { ref } from "vue";
+import { useStorage } from "@vueuse/core";
+import Splitter from "primevue/splitter";
+import SplitterPanel from "primevue/splitterpanel";
+import FormPreview from "./FormPreview.vue";
+import FormBuilder from "./FormBuilder.vue";
+import type { FormSchema } from "../types/schema";
+import FeedbackWidget from "./FeedbackWidget.vue";
 
 const DEFAULT_SCHEMA: FormSchema = {
-  title: 'IT Asset Request Form',
-  logo: '',
+  title: "IT Asset Request Form",
+  logo: "",
   sections: [
     {
-      id: 'sec-1',
-      title: 'Personal Information',
+      id: "sec-1",
+      title: "Personal Information",
       fields: [
-        { id: 'f-1', type: 'text', label: 'First Name', placeholder: 'First Name', required: true, colSpan: 6 },
-        { id: 'f-2', type: 'text', label: 'Last Name', placeholder: 'Last Name', required: true, colSpan: 6 },
-        { id: 'f-3', type: 'email', label: 'Email Address', placeholder: 'you@company.com', required: true, colSpan: 12 },
+        {
+          id: "f-1",
+          type: "text",
+          label: "First Name",
+          placeholder: "First Name",
+          required: true,
+          colSpan: 6,
+        },
+        {
+          id: "f-2",
+          type: "text",
+          label: "Last Name",
+          placeholder: "Last Name",
+          required: true,
+          colSpan: 6,
+        },
+        {
+          id: "f-3",
+          type: "email",
+          label: "Email Address",
+          placeholder: "you@company.com",
+          required: true,
+          colSpan: 12,
+        },
       ],
     },
     {
-      id: 'sec-2',
-      title: 'Asset Details',
+      id: "sec-2",
+      title: "Asset Details",
       fields: [
         {
-          id: 'f-4',
-          type: 'select',
-          label: 'Asset Needed',
-          placeholder: 'Choose One',
+          id: "f-4",
+          type: "select",
+          label: "Asset Needed",
+          placeholder: "Choose One",
           required: true,
           colSpan: 12,
           options: [
-            { label: 'Laptop', value: 'laptop' },
-            { label: 'Monitor', value: 'monitor' },
-            { label: 'Keyboard', value: 'keyboard' },
-            { label: 'Mouse', value: 'mouse' },
-            { label: 'Headset', value: 'headset' },
+            { label: "Laptop", value: "laptop" },
+            { label: "Monitor", value: "monitor" },
+            { label: "Keyboard", value: "keyboard" },
+            { label: "Mouse", value: "mouse" },
+            { label: "Headset", value: "headset" },
           ],
         },
-        { id: 'f-5', type: 'text', label: 'Serial Number', placeholder: 'e.g. SN-2024-001', required: true, colSpan: 12 },
-        { id: 'f-6', type: 'date', label: 'Date Purchased', required: true, colSpan: 12 },
+        {
+          id: "f-5",
+          type: "text",
+          label: "Serial Number",
+          placeholder: "e.g. SN-2024-001",
+          required: true,
+          colSpan: 12,
+        },
+        {
+          id: "f-6",
+          type: "date",
+          label: "Date Purchased",
+          required: true,
+          colSpan: 12,
+        },
       ],
     },
   ],
-  submitLabel: 'Continue to Payment',
-}
+  submitLabel: "Continue to Payment",
+};
 
-const builderSchema = useStorage<FormSchema>('dfb-schema', JSON.parse(JSON.stringify(DEFAULT_SCHEMA)))
-const previewSchema = ref<FormSchema>(JSON.parse(JSON.stringify(DEFAULT_SCHEMA)))
-
+const builderSchema = useStorage<FormSchema>(
+  "dfb-schema",
+  JSON.parse(JSON.stringify(DEFAULT_SCHEMA)),
+);
+const previewSchema = ref<FormSchema>(
+  JSON.parse(JSON.stringify(DEFAULT_SCHEMA)),
+);
 
 function applyPreview(schema: FormSchema) {
-  previewSchema.value = JSON.parse(JSON.stringify(schema))
+  previewSchema.value = JSON.parse(JSON.stringify(schema));
 }
 
 function printPreview() {
-  const previewEl = document.querySelector('.preview-panel') as HTMLElement
-  if (!previewEl) return
+  const previewEl = document.querySelector(".preview-panel") as HTMLElement;
+  if (!previewEl) return;
 
-  const printWindow = window.open('', '_blank', 'width=800,height=900')
-  if (!printWindow) return
+  const printWindow = window.open("", "_blank", "width=800,height=900");
+  if (!printWindow) return;
 
   // Collect all stylesheets from the parent page
   const styles = Array.from(document.styleSheets)
     .map((sheet) => {
       try {
-        return Array.from(sheet.cssRules).map((r) => r.cssText).join('\n')
+        return Array.from(sheet.cssRules)
+          .map((r) => r.cssText)
+          .join("\n");
       } catch {
         // cross-origin sheet — link it instead
-        return sheet.href ? `@import url("${sheet.href}");` : ''
+        return sheet.href ? `@import url("${sheet.href}");` : "";
       }
     })
-    .join('\n')
+    .join("\n");
 
   printWindow.document.write(`
     <!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="UTF-8" />
-      <title>${previewSchema.value.title || 'Form Preview'}</title>
+      <title>${previewSchema.value.title || "Form Preview"}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
       <style>
@@ -137,7 +178,7 @@ function printPreview() {
     <body>
       ${previewEl.outerHTML}
       <p class="print-meta">
-        Form Builder Preview &nbsp;·&nbsp; ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+        Form Builder Preview &nbsp;·&nbsp; ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
       </p>
       <script>
         window.onload = function() {
@@ -146,14 +187,19 @@ function printPreview() {
       <\/script>
     </body>
     </html>
-  `)
-  printWindow.document.close()
+  `);
+  printWindow.document.close();
 }
 </script>
 
 <template>
   <div class="dfb-root">
-    <Splitter class="dfb-splitter" :pt="{ root: { style: 'height: 100vh; border: none; border-radius: 0;' } }">
+    <Splitter
+      class="dfb-splitter"
+      :pt="{
+        root: { style: 'height: 100vh; border: none; border-radius: 0;' },
+      }"
+    >
       <SplitterPanel :size="45" :minSize="30" class="preview-panel">
         <FormPreview :schema="previewSchema" />
       </SplitterPanel>
@@ -165,6 +211,7 @@ function printPreview() {
         />
       </SplitterPanel>
     </Splitter>
+    <FeedbackWidget />
   </div>
 </template>
 
@@ -173,7 +220,7 @@ function printPreview() {
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+  font-family: "DM Sans", "Inter", system-ui, sans-serif;
 }
 
 .preview-panel {
