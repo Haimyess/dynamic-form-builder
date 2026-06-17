@@ -5,199 +5,214 @@ import Splitter from "primevue/splitter";
 import SplitterPanel from "primevue/splitterpanel";
 import FormPreview from "./FormPreview.vue";
 import FormBuilder from "./FormBuilder.vue";
-import type { FormSchema } from "../types/schema";
+import type { FormSchema, FormField } from "../types/schema";
 import FeedbackWidget from "./FeedbackWidget.vue";
 
-const DEFAULT_SCHEMA: FormSchema = {
-  title: "IT Asset Request Form",
-  logo: "",
+const BASE_SCHEMA: FormSchema = {
+  title: "KMS Lighthouse – Feedback Form",
+  description: "Lets improve our CJPedia together",
+  submitLabel: "Submit Feedback",
   sections: [
     {
-      id: "sec-1",
-      title: "Personal Information",
+      id: "sec-issue",
+      title: "What is the problem?",
       fields: [
         {
-          id: "f-1",
-          type: "text",
-          label: "First Name",
-          placeholder: "First Name",
-          required: true,
-          colSpan: 6,
-        },
-        {
-          id: "f-2",
-          type: "text",
-          label: "Last Name",
-          placeholder: "Last Name",
-          required: true,
-          colSpan: 6,
-        },
-        {
-          id: "f-3",
-          type: "email",
-          label: "Email Address",
-          placeholder: "you@company.com",
-          required: true,
-          colSpan: 12,
-        },
-      ],
-    },
-    {
-      id: "sec-2",
-      title: "Asset Details",
-      fields: [
-        {
-          id: "f-4",
+          id: "issue_type",
           type: "select",
-          label: "Asset Needed",
-          placeholder: "Choose One",
+          label: "Issue Type",
+          placeholder: "Select the type of issue",
           required: true,
           colSpan: 12,
           options: [
-            { label: "Laptop", value: "laptop" },
-            { label: "Monitor", value: "monitor" },
-            { label: "Keyboard", value: "keyboard" },
-            { label: "Mouse", value: "mouse" },
-            { label: "Headset", value: "headset" },
+            { label: "Missing information", value: "missing_information" },
+            { label: "Incorrect information", value: "incorrect_information" },
+            { label: "Unclear flow or instruction", value: "unclear_flow" },
+            {
+              label: "Outdated information or screenshot",
+              value: "outdated_information",
+            },
+            {
+              label: "Add new text / Autologger request",
+              value: "add_new_text",
+            },
+            { label: "New or rising issue / trend", value: "new_rising_issue" },
+            { label: "Technical / System issue", value: "technical_system" },
           ],
         },
         {
-          id: "f-5",
-          type: "text",
-          label: "Serial Number",
-          placeholder: "e.g. SN-2024-001",
+          id: "description",
+          type: "textarea",
+          label: "What is wrong and what should it say instead?",
+          placeholder:
+            "Describe the problem and, if you know it, what the correct information should be. Stick to facts.",
           required: true,
           colSpan: 12,
-        },
-        {
-          id: "f-6",
-          type: "date",
-          label: "Date Purchased",
-          required: true,
-          colSpan: 12,
+          validation: { minLength: 20 },
         },
       ],
     },
+    {
+      id: "sec-impact",
+      title: "Impact",
+      fields: [],
+    },
+    {
+      id: "sec-evidence",
+      title: "Evidence",
+      description:
+        "Use a screenshot to show the exact location in the article.",
+      fields: [],
+    },
   ],
-  submitLabel: "Continue to Payment",
 };
 
+const DEPT_FIELDS: Record<string, FormField> = {
+  cc: {
+    id: "language_issue",
+    type: "select",
+    label: "Language / Translation Issue?",
+    placeholder: "Select if applicable",
+    required: false,
+    colSpan: 6,
+    helpText:
+      "CC guides are multilingual — flag if the issue is language-specific",
+    options: [
+      { label: "Not a language issue", value: "none" },
+      { label: "Missing translation (Spanish)", value: "missing_es" },
+      { label: "Missing translation (other)", value: "missing_other" },
+      { label: "Wrong translation", value: "wrong_translation" },
+      { label: "Tone / terminology not aligned", value: "tone_mismatch" },
+    ],
+  },
+  kyc: {
+    id: "compliance_impact",
+    type: "select",
+    label: "Compliance / Regulatory Impact?",
+    placeholder: "Select if applicable",
+    required: false,
+    colSpan: 6,
+    helpText:
+      "Flag if the issue could affect regulatory or compliance decisions",
+    options: [
+      { label: "No compliance impact", value: "none" },
+      { label: "Wrong policy or regulatory rule", value: "wrong_policy" },
+      { label: "Incorrect document requirements", value: "wrong_docs" },
+      { label: "Wrong queue or team routing", value: "wrong_routing" },
+      { label: "Outdated compliance procedure", value: "outdated_compliance" },
+    ],
+  },
+  payments: {
+    id: "payments_area",
+    type: "select",
+    label: "Payments Area",
+    placeholder: "Select area",
+    required: false,
+    colSpan: 6,
+    helpText: "Helps route the feedback to the right reviewer",
+    options: [
+      { label: "Not specific", value: "none" },
+      { label: "Transfers / Payouts", value: "transfers" },
+      { label: "Receiving accounts / Banking", value: "receiving" },
+      { label: "Fees / Pricing", value: "fees" },
+      { label: "Disputes / Chargebacks", value: "disputes" },
+    ],
+  },
+};
+
+type Dept = "generic" | "cc" | "kyc" | "payments";
+const DEPT_OPTIONS: { label: string; value: Dept; color: string }[] = [
+  { label: "Generic", value: "generic", color: "#7a7468" },
+  { label: "CC", value: "cc", color: "#4a72c4" },
+  { label: "KYC", value: "kyc", color: "#2a7a4f" },
+  { label: "Payments", value: "payments", color: "#8b5a2b" },
+];
+
+const selectedDept = ref<Dept>("generic");
+
+function buildSchema(dept: Dept): FormSchema {
+  const schema = JSON.parse(JSON.stringify(BASE_SCHEMA)) as FormSchema;
+  if (dept !== "generic" && DEPT_FIELDS[dept]) {
+    const sec = schema.sections.find((s) => s.id === "sec-issue");
+    if (sec) sec.fields.push(JSON.parse(JSON.stringify(DEPT_FIELDS[dept])));
+  }
+  return schema;
+}
+
 const builderSchema = useStorage<FormSchema>(
-  "dfb-schema",
-  JSON.parse(JSON.stringify(DEFAULT_SCHEMA)),
+  "dfb-schema-v3",
+  buildSchema("generic"),
 );
-const previewSchema = ref<FormSchema>(
-  JSON.parse(JSON.stringify(DEFAULT_SCHEMA)),
-);
+const previewSchema = ref<FormSchema>(buildSchema("generic"));
+
+function onDeptChange(dept: Dept) {
+  selectedDept.value = dept;
+  previewSchema.value = buildSchema(dept);
+}
 
 function applyPreview(schema: FormSchema) {
   previewSchema.value = JSON.parse(JSON.stringify(schema));
 }
 
 function printPreview() {
-  const previewEl = document.querySelector(".preview-panel") as HTMLElement;
-  if (!previewEl) return;
-
-  const printWindow = window.open("", "_blank", "width=800,height=900");
-  if (!printWindow) return;
-
-  // Collect all stylesheets from the parent page
+  const el = document.querySelector(".preview-panel") as HTMLElement;
+  if (!el) return;
+  const win = window.open("", "_blank", "width=800,height=900");
+  if (!win) return;
   const styles = Array.from(document.styleSheets)
-    .map((sheet) => {
+    .map((s) => {
       try {
-        return Array.from(sheet.cssRules)
+        return Array.from(s.cssRules)
           .map((r) => r.cssText)
           .join("\n");
       } catch {
-        // cross-origin sheet — link it instead
-        return sheet.href ? `@import url("${sheet.href}");` : "";
+        return s.href ? `@import url("${s.href}");` : "";
       }
     })
     .join("\n");
-
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <title>${previewSchema.value.title || "Form Preview"}</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-      <style>
-        ${styles}
-
-        *, *::before, *::after { box-sizing: border-box; }
-
-        html, body {
-          margin: 0;
-          padding: 0;
-          background: #f7f6f3;
-          font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-
-        /* Strip the split-panel chrome, show only the card */
-        .preview-panel {
-          width: 100% !important;
-          height: auto !important;
-          overflow: visible !important;
-          background: #f7f6f3 !important;
-          padding: 2rem !important;
-        }
-
-        /* Ensure the card stays centred and sized */
-        .preview-root {
-          display: flex;
-          justify-content: center;
-          padding: 0 !important;
-        }
-
-        .preview-card {
-          max-width: 520px !important;
-          width: 100% !important;
-          box-shadow: none !important;
-          border: 1px solid #ece9e2 !important;
-        }
-
-        /* Hide the submit button on print */
-        @media print {
-          .preview-footer { display: none !important; }
-        }
-
-        /* Print watermark */
-        .print-meta {
-          text-align: center;
-          font-size: 11px;
-          color: #999891;
-          margin-top: 1.5rem;
-          font-family: 'DM Sans', sans-serif;
-        }
-      </style>
-    </head>
-    <body>
-      ${previewEl.outerHTML}
-      <p class="print-meta">
-        Form Builder Preview &nbsp;·&nbsp; ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-      </p>
-      <script>
-        window.onload = function() {
-          setTimeout(function() { window.print() }, 400)
-        }
-      <\/script>
-    </body>
-    </html>
-  `);
-  printWindow.document.close();
+  win.document.write(
+    `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>${previewSchema.value.title}</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/><style>${styles}*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;background:#f7f6f3;font-family:'DM Sans',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.preview-panel{width:100%!important;height:auto!important;overflow:visible!important;background:#f7f6f3!important;padding:2rem!important}.preview-root{display:flex;justify-content:center;padding:0!important}.preview-card{max-width:520px!important;width:100%!important;box-shadow:none!important;border:1px solid #ece9e2!important}@media print{.preview-footer{display:none!important}}.print-meta{text-align:center;font-size:11px;color:#999891;margin-top:1.5rem}</style></head><body>${el.outerHTML}<p class="print-meta">KMS Lighthouse Feedback Form · ${new Date().toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" })}</p><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>`,
+  );
+  win.document.close();
 }
 </script>
 
 <template>
   <div class="dfb-root">
+    <div class="demo-banner">
+      <span class="demo-label"
+        ><i
+          class="pi pi-eye"
+          style="font-size: 0.72rem; margin-right: 4px"
+        />Builder Preview Mode</span
+      >
+      <span class="demo-hint"
+        >Select a team to see how the form adapts. In production this is
+        automatic.</span
+      >
+      <div class="dept-tabs">
+        <button
+          v-for="opt in DEPT_OPTIONS"
+          :key="opt.value"
+          :class="['dept-tab', { active: selectedDept === opt.value }]"
+          :style="
+            selectedDept === opt.value
+              ? { background: opt.color, borderColor: opt.color }
+              : {}
+          "
+          @click="onDeptChange(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      </div>
+    </div>
+
     <Splitter
       class="dfb-splitter"
       :pt="{
-        root: { style: 'height: 100vh; border: none; border-radius: 0;' },
+        root: {
+          style: 'height: calc(100vh - 44px); border: none; border-radius: 0;',
+        },
       }"
     >
       <SplitterPanel :size="45" :minSize="30" class="preview-panel">
@@ -211,6 +226,7 @@ function printPreview() {
         />
       </SplitterPanel>
     </Splitter>
+
     <FeedbackWidget />
   </div>
 </template>
@@ -221,13 +237,62 @@ function printPreview() {
   height: 100vh;
   overflow: hidden;
   font-family: "DM Sans", "Inter", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
 }
-
+.demo-banner {
+  height: 44px;
+  background: #2c2a25;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.25rem;
+  flex-shrink: 0;
+}
+.demo-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b7355;
+  white-space: nowrap;
+}
+.demo-hint {
+  font-size: 0.72rem;
+  color: #7a7468;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dept-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+.dept-tab {
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid #4a4740;
+  background: transparent;
+  color: #999891;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.dept-tab:hover {
+  border-color: #7a7468;
+  color: #e8e6e1;
+}
+.dept-tab.active {
+  color: #fff;
+}
 .preview-panel {
   background: #f7f6f3;
   overflow-y: auto;
 }
-
 .builder-panel {
   background: #ffffff;
   overflow-y: auto;
