@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref } from "vue";
 import Select from "primevue/select";
 import Textarea from "primevue/textarea";
 import FileUpload from "primevue/fileupload";
@@ -91,44 +91,18 @@ function getFieldOptions(field: FormField) {
   return field.dynamicOptions.map[depValue] ?? field.options ?? [];
 }
 
-// ── Impact config ─────────────────────────────────────────────
-const IMPACT_OPTIONS = [
-  {
-    value: "blocks_case",
-    dot: "#ef4444",
-    label: "Agent cannot resolve the case",
-    desc: "The missing or wrong information prevents completing the process. There is no workaround.",
-  },
-  {
-    value: "risk_mishandling",
-    dot: "#f59e0b",
-    label: "Agent may handle the case incorrectly",
-    desc: "The information exists but is misleading. An agent following it could make the wrong decision.",
-  },
-  {
-    value: "causes_rework",
-    dot: "#eab308",
-    label: "Agent needs extra steps to work around it",
-    desc: "The guide has a gap or error but the agent can still resolve the case with extra effort or by asking a colleague.",
-  },
-  {
-    value: "quality_only",
-    dot: "#3b82f6",
-    label: "Affects quality but not the outcome",
-    desc: "The case gets resolved correctly, but the guide has outdated screenshots, wrong labels, translation issues, or unclear wording.",
-  },
-  {
-    value: "suggestion",
-    dot: "#9ca3af",
-    label: "Nice to have / suggestion",
-    desc: "No active cases are affected. This is an improvement idea or a minor inconsistency.",
-  },
-];
+function getOptionByValue(field: FormField, value: unknown) {
+  return getFieldOptions(field).find((o) => o.value === value) ?? null;
+}
 
-const selectedImpact = ref("");
-const selectedImpactObj = computed(
-  () => IMPACT_OPTIONS.find((o) => o.value === selectedImpact.value) ?? null,
-);
+// Looks up a field by id across all sections, for the KMS summary sidebar
+function getOptionFor(fieldId: string, value: unknown) {
+  for (const section of props.schema.sections) {
+    const field = section.fields.find((f) => f.id === fieldId);
+    if (field) return getOptionByValue(field, value);
+  }
+  return null;
+}
 
 const FREQUENCY_OPTIONS = [
   {
@@ -148,33 +122,7 @@ const FREQUENCY_OPTIONS = [
   },
 ];
 
-const TRIGGER_OPTIONS = [
-  {
-    value: "live_case",
-    label: "Live customer case",
-    desc: "Found while handling a real customer case.",
-  },
-  {
-    value: "qa_review",
-    label: "QA / team review",
-    desc: "Found during an internal quality or audit session.",
-  },
-  {
-    value: "training",
-    label: "Training / onboarding",
-    desc: "Found while training or onboarding a new agent.",
-  },
-];
-
 const selectedFrequency = ref("");
-const selectedTrigger = ref("");
-const selectedFrequencyObj = computed(
-  () =>
-    FREQUENCY_OPTIONS.find((o) => o.value === selectedFrequency.value) ?? null,
-);
-const selectedTriggerObj = computed(
-  () => TRIGGER_OPTIONS.find((o) => o.value === selectedTrigger.value) ?? null,
-);
 
 // ── Description placeholder by issue type ───────────────────
 const DESCRIPTION_PLACEHOLDERS: Record<string, string> = {
@@ -213,7 +161,6 @@ function handleSubmit() {
 
 function handleReset() {
   formValues.value = {};
-  selectedImpact.value = "";
   ahIds.value = [""];
   ticketIds.value = [""];
   submitted.value = false;
@@ -306,98 +253,9 @@ const showTooltip = ref(false);
               </p>
             </div>
 
-            <!-- Special: Impact section -->
-            <div v-if="section.id === 'sec-impact'" class="impact-section">
-              <!-- Frequency -->
-              <!-- <div class="triaje-field">
-                <label class="field-label"
-                  >How often have you seen this?
-                  <span class="req">*</span></label
-                >
-                <Select
-                  v-model="selectedFrequency"
-                  :options="FREQUENCY_OPTIONS"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select frequency"
-                  class="field-input"
-                />
-                <div v-if="selectedFrequencyObj" class="select-desc">
-                  {{ selectedFrequencyObj.desc }}
-                </div>
-              </div> -->
-
-              <!-- Trigger -->
-              <div class="triaje-field">
-                <label class="field-label"
-                  >How did you find this? <span class="req">*</span></label
-                >
-                <Select
-                  v-model="selectedTrigger"
-                  :options="TRIGGER_OPTIONS"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select trigger"
-                  class="field-input"
-                />
-                <div v-if="selectedTriggerObj" class="select-desc">
-                  {{ selectedTriggerObj.desc }}
-                </div>
-              </div>
-
-              <!-- Impact -->
-              <div class="triaje-field">
-                <label class="field-label"
-                  >What happens if an agent follows the guide as it is today?
-                  <span class="req">*</span></label
-                >
-                <p class="impact-hint">
-                  Pick based on what is happening <em>now</em>, not how
-                  important you think the topic is.
-                </p>
-                <Select
-                  v-model="selectedImpact"
-                  :options="IMPACT_OPTIONS"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select impact"
-                  class="field-input"
-                >
-                  <template #option="{ option }">
-                    <div class="impact-option-item">
-                      <span
-                        class="impact-dot-sm"
-                        :style="{ background: option.dot }"
-                      ></span>
-                      <span>{{ option.label }}</span>
-                    </div>
-                  </template>
-                  <template #value="{ value }">
-                    <div v-if="value" class="impact-option-item">
-                      <span
-                        class="impact-dot-sm"
-                        :style="{
-                          background: IMPACT_OPTIONS.find(
-                            (o) => o.value === value,
-                          )?.dot,
-                        }"
-                      ></span>
-                      <span>{{
-                        IMPACT_OPTIONS.find((o) => o.value === value)?.label
-                      }}</span>
-                    </div>
-                    <span v-else style="color: #999891">Select impact</span>
-                  </template>
-                </Select>
-                <div v-if="selectedImpactObj" class="select-desc">
-                  {{ selectedImpactObj.desc }}
-                </div>
-              </div>
-            </div>
-
             <!-- Special: Evidence section -->
             <div
-              v-else-if="section.id === 'sec-evidence'"
+              v-if="section.id === 'sec-evidence'"
               class="evidence-section"
             >
               <div class="evidence-row">
@@ -520,7 +378,31 @@ const showTooltip = ref(false);
                     optionValue="value"
                     :placeholder="field.placeholder ?? 'Choose one'"
                     class="field-input"
-                  />
+                  >
+                    <template #option="{ option }">
+                      <div class="impact-option-item">
+                        <span
+                          v-if="option.dot"
+                          class="impact-dot-sm"
+                          :style="{ background: option.dot }"
+                        ></span>
+                        <span>{{ option.label }}</span>
+                      </div>
+                    </template>
+                    <template #value="{ value }">
+                      <div v-if="value" class="impact-option-item">
+                        <span
+                          v-if="getOptionByValue(field, value)?.dot"
+                          class="impact-dot-sm"
+                          :style="{ background: getOptionByValue(field, value)?.dot }"
+                        ></span>
+                        <span>{{ getOptionByValue(field, value)?.label }}</span>
+                      </div>
+                      <span v-else style="color: #999891">{{
+                        field.placeholder ?? "Choose one"
+                      }}</span>
+                    </template>
+                  </Select>
 
                   <InputText
                     v-else
@@ -532,6 +414,19 @@ const showTooltip = ref(false);
                   <p v-if="field.helpText" class="field-help">
                     {{ field.helpText }}
                   </p>
+                  <div
+                    v-if="
+                      field.type === 'select' &&
+                      getOptionByValue(field, (formValues as any)[field.id])
+                        ?.desc
+                    "
+                    class="select-desc"
+                  >
+                    {{
+                      getOptionByValue(field, (formValues as any)[field.id])
+                        ?.desc
+                    }}
+                  </div>
                 </div>
               </template>
             </div>
@@ -688,23 +583,26 @@ const showTooltip = ref(false);
                 <div class="kms-kv">
                   <span class="kms-kl">Impact</span>
                   <span
-                    v-if="selectedImpactObj"
+                    v-if="getOptionFor('impact', formValues['impact'])"
                     class="kms-ibadge"
                     style="margin-top: 2px"
                   >
                     <span
                       class="kms-dot"
-                      :style="{ background: selectedImpactObj.dot }"
+                      :style="{
+                        background: getOptionFor('impact', formValues['impact'])
+                          ?.dot,
+                      }"
                     ></span>
-                    {{ selectedImpactObj.label }}
+                    {{ getOptionFor("impact", formValues["impact"])?.label }}
                   </span>
                   <span v-else class="kms-vv" style="color: #ccc6ba">—</span>
                 </div>
                 <div class="kms-kv" style="margin-left: 12px">
                   <span class="kms-kl">Trigger</span>
                   <span class="kms-vv">{{
-                    TRIGGER_OPTIONS.find((o) => o.value === selectedTrigger)
-                      ?.label || "—"
+                    getOptionFor("trigger", formValues["trigger"])?.label ||
+                    "—"
                   }}</span>
                 </div>
               </div>

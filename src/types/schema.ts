@@ -15,6 +15,8 @@ export type FieldType =
 export interface FieldOption {
   label: string
   value: string
+  dot?: string
+  desc?: string
 }
 
 export type LogicOperator = 'AND' | 'OR'

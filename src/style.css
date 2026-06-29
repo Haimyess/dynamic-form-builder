@@ -1,3 +1,6 @@
+/* DM Sans from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -10,9 +13,6 @@ html, body, #app {
   overflow: hidden;
   font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
 }
-
-/* DM Sans from Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
 
 /* PrimeVue global tweaks */
 .p-component {

@@ -55,7 +55,75 @@ const BASE_SCHEMA: FormSchema = {
     {
       id: "sec-impact",
       title: "Impact",
-      fields: [],
+      fields: [
+        {
+          id: "trigger",
+          type: "select",
+          label: "How did you find this?",
+          placeholder: "Select trigger",
+          required: true,
+          colSpan: 12,
+          options: [
+            {
+              value: "live_case",
+              label: "Live customer case",
+              desc: "Found while handling a real customer case.",
+            },
+            {
+              value: "qa_review",
+              label: "QA / team review",
+              desc: "Found during an internal quality or audit session.",
+            },
+            {
+              value: "training",
+              label: "Training / onboarding",
+              desc: "Found while training or onboarding a new agent.",
+            },
+          ],
+        },
+        {
+          id: "impact",
+          type: "select",
+          label: "What happens if an agent follows the guide as it is today?",
+          placeholder: "Select impact",
+          helpText:
+            "Pick based on what is happening now, not how important you think the topic is.",
+          required: true,
+          colSpan: 12,
+          options: [
+            {
+              value: "blocks_case",
+              dot: "#ef4444",
+              label: "Agent cannot resolve the case",
+              desc: "The missing or wrong information prevents completing the process. There is no workaround.",
+            },
+            {
+              value: "risk_mishandling",
+              dot: "#f59e0b",
+              label: "Agent may handle the case incorrectly",
+              desc: "The information exists but is misleading. An agent following it could make the wrong decision.",
+            },
+            {
+              value: "causes_rework",
+              dot: "#eab308",
+              label: "Agent needs extra steps to work around it",
+              desc: "The guide has a gap or error but the agent can still resolve the case with extra effort or by asking a colleague.",
+            },
+            {
+              value: "quality_only",
+              dot: "#3b82f6",
+              label: "Affects quality but not the outcome",
+              desc: "The case gets resolved correctly, but the guide has outdated screenshots, wrong labels, translation issues, or unclear wording.",
+            },
+            {
+              value: "suggestion",
+              dot: "#9ca3af",
+              label: "Nice to have / suggestion",
+              desc: "No active cases are affected. This is an improvement idea or a minor inconsistency.",
+            },
+          ],
+        },
+      ],
     },
     {
       id: "sec-evidence",
